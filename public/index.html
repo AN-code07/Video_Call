@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebRTC Camera — Create Room</title>
+  <style>
+    body {
+      font-family: -apple-system, system-ui, sans-serif;
+      background: #111;
+      color: #eee;
+      text-align: center;
+      padding: 24px;
+      margin: 0;
+    }
+    h1 { margin-top: 0; }
+    p { color: #aaa; }
+    button {
+      padding: 14px 28px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #2a7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      margin: 8px;
+    }
+    button:hover { background: #38a060; }
+    .link-card {
+      background: #1c1c1c;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px auto;
+      max-width: 600px;
+      text-align: left;
+    }
+    .link-card h3 { margin: 0 0 8px; color: #8ecfff; }
+    .link-card .url {
+      font-family: monospace;
+      background: #000;
+      padding: 10px;
+      border-radius: 4px;
+      word-break: break-all;
+      color: #8ecfff;
+      margin-bottom: 8px;
+    }
+    .hidden { display: none; }
+    small { color: #888; }
+  </style>
+</head>
+<body>
+  <h1>📷 WebRTC Camera Room</h1>
+  <p>Create a private room. Share the camera link with whoever has the camera, open the viewer link yourself.</p>
+  <button id="createBtn">Create New Room</button>
+
+  <div id="links" class="hidden">
+    <div class="link-card">
+      <h3>📤 Send this to the camera person</h3>
+      <div class="url" id="senderUrl"></div>
+      <button data-target="senderUrl">Copy</button>
+    </div>
+    <div class="link-card">
+      <h3>📺 Open this yourself (viewer)</h3>
+      <div class="url" id="receiverUrl"></div>
+      <button data-target="receiverUrl">Copy</button>
+      <button id="openReceiver">Open Viewer</button>
+    </div>
+    <p><small>Both links share the same room id. Anyone with the link can join — generate a new room if you want a fresh one.</small></p>
+  </div>
+
+  <script>
+    function randomId(len = 8) {
+      const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+      let s = '';
+      for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    document.getElementById('createBtn').addEventListener('click', () => {
+      const id = randomId();
+      const base = location.origin;
+      const sUrl = `${base}/s/${id}`;
+      const rUrl = `${base}/r/${id}`;
+      document.getElementById('senderUrl').textContent = sUrl;
+      document.getElementById('receiverUrl').textContent = rUrl;
+      document.getElementById('links').classList.remove('hidden');
+      document.getElementById('openReceiver').onclick = () => window.open(rUrl, '_blank');
+    });
+
+    document.querySelectorAll('button[data-target]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = document.getElementById(btn.dataset.target).textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => btn.textContent = orig, 1500);
+        } catch {
+          alert('Copy failed — select the text manually');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
